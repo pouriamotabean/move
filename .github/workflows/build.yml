@@ -15,5 +15,5 @@ jobs:
       - run: pyinstaller --onefile --windowed --name FolderMover --collect-all tkinterdnd2 foldermover.py
       - uses: actions/upload-artifact@v4
         with:
-          name: FolderMover-v1.0.0
+          name: FolderMover-v1.0.1
           path: dist/FolderMover.exe
