@@ -9,7 +9,7 @@ try:
 except Exception:
     HAVE_DND = False
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 APP = "FolderMover"
 OLD_SUFFIX = ".fm_old"
 RESTORE_SUFFIX = ".fm_restore"
@@ -95,12 +95,15 @@ def protected(p):
     p = os.path.normcase(os.path.abspath(p)).rstrip("\\")
     if len(p) <= 2:
         return True
-    for var in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData"):
+    for var in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)"):
         v = os.environ.get(var)
         if v:
             v = os.path.normcase(v)
             if p == v or p.startswith(v + "\\"):
                 return True
+    pd = os.environ.get("ProgramData")  # only the folder itself is protected, not its subfolders
+    if pd and p == os.path.normcase(pd):
+        return True
     home = os.path.normcase(os.path.expanduser("~"))
     bad = {home, os.path.dirname(home), os.path.join(home, "appdata"),
            os.path.join(home, "appdata", "local"), os.path.join(home, "appdata", "roaming")}
@@ -202,7 +205,7 @@ def move_one(src, dest_parent, delete_old, progress, status, log, cancel):
         os.rename(src, old)
         os.rename(old, src)
     except OSError:
-        raise UserError("Folder is in use — close programs using it (e.g. Cubase) and retry")
+        raise UserError("Folder is in use or access denied — close programs using it, or run as administrator")
 
     status("Copying…")
     log(f"Copying {src} → {dst} ({fmt(size)}, {files} files)")
